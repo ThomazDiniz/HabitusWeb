@@ -31,9 +31,9 @@
                 <button type="button" class="header-menu-btn" id="header-menu-btn" aria-haspopup="true" aria-expanded="false" data-i18n-aria-label="menuMore" title="Mais opções">⋯</button>
                 <div class="header-menu-panel" id="header-menu-panel" hidden>
                     <div class="header-menu-group">
-                        <span class="header-menu-label" data-i18n="layoutLabel">Ecrã</span>
+                        <span class="header-menu-label" data-i18n="layoutLabel">Tela</span>
                         <div class="header-menu-choices">
-                            <button type="button" class="header-menu-choice" id="focus-layout-btn" aria-pressed="false"></button>
+                            <button type="button" class="header-menu-choice" id="menu-show-calendar"></button>
                         </div>
                     </div>
                     <div class="header-menu-group">
@@ -152,7 +152,19 @@
             </div>
         </div>
 
-        <div class="workspace-divider" id="workspace-divider" role="separator" aria-orientation="vertical" tabindex="0"></div>
+        <!-- Tela em duas paginas (>= 1024px): listas | calendario. As faixas com seta
+             deslizam de uma para a outra (tambem: F, → na coluna Atividades, ← no calendario). -->
+        <button type="button" class="pager-rail pager-rail-next" id="pager-to-calendar" aria-controls="week-calendar-section">
+            <span class="pager-rail-icon"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="pager-rail-label" id="pager-to-calendar-label">Calendário</span>
+            <kbd class="pager-rail-kbd" aria-hidden="true">F</kbd>
+        </button>
+
+        <button type="button" class="pager-rail pager-rail-prev" id="pager-to-lists" aria-controls="main-lists-view">
+            <span class="pager-rail-icon"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="pager-rail-label" id="pager-to-lists-label">Hábitos · Atividades</span>
+            <kbd class="pager-rail-kbd" aria-hidden="true">F</kbd>
+        </button>
 
         <section class="week-calendar-section main-view-scroll-anchor" id="week-calendar-section" aria-label="Calendar">
             <div class="week-calendar-toolbar">
@@ -310,6 +322,7 @@
     <script src="js/keyboard-nav.js"></script>
     <script src="js/mobile-views.js"></script>
     <script src="js/week-calendar.js"></script>
+    <script src="js/calendar-pager.js"></script>
     <script src="js/render.js"></script>
     <script src="js/modal.js"></script>
 

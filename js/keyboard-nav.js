@@ -1,4 +1,6 @@
-// Keyboard navigation: arrows between columns / items, Enter toggles completion
+// Keyboard navigation: arrows between columns / items, Enter toggles completion.
+// Em ecra largo (tela em duas paginas, ver calendar-pager.js): → na coluna mais a
+// direita (Atividades) passa ao calendario; ← no calendario volta as listas.
 
 const KeyboardNavManager = {
     column: 'daily',
@@ -158,6 +160,13 @@ const KeyboardNavManager = {
         this.applyOutline();
     },
 
+    /** Pager das duas paginas, so quando ativo (>= 1024px). */
+    pager() {
+        return typeof CalendarPagerManager !== 'undefined' && CalendarPagerManager.isPagedLayout()
+            ? CalendarPagerManager
+            : null;
+    },
+
     toggleSelected() {
         if (!this.hasUserNavigated || this.selectedTaskId == null) return;
         const cards = this.getCards();
@@ -189,6 +198,12 @@ const KeyboardNavManager = {
             if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
                 e.preventDefault();
                 const goDaily = e.key === 'ArrowLeft';
+                // ja no campo de Atividades (o mais a direita) e vazio: segue para o calendario
+                const pager = this.pager();
+                if (!goDaily && t.id === 'add-task-input' && !t.value && pager) {
+                    pager.show('calendar');
+                    return;
+                }
                 this.focusAddInput(goDaily ? 'daily' : 'todo');
                 return;
             }
@@ -199,6 +214,23 @@ const KeyboardNavManager = {
 
         const navKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'];
         if (!navKeys.includes(e.key)) return;
+
+        // No calendario as listas estao fora da tela: so o ← conta (volta a elas)
+        const pager = this.pager();
+        if (pager && pager.isCalendarShown()) {
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                pager.show('lists');
+            }
+            return;
+        }
+
+        // → ja na coluna Atividades (a mais a direita): segue para o calendario
+        if (e.key === 'ArrowRight' && this.column === 'todo' && pager) {
+            e.preventDefault();
+            pager.show('calendar');
+            return;
+        }
 
         e.preventDefault();
 

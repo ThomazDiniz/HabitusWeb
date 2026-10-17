@@ -1942,7 +1942,17 @@ body {
     font-variant-numeric: tabular-nums;
 }
 
+/* Faixa de itens sem hora: mostra no maximo 2 de cada vez (o resto por scroll).
+   Antes crescia com o numero de itens e comia a altura da grelha. */
 .week-cal-untimed {
+    --week-cal-chip-h: 36px;
+    --week-cal-untimed-rows: 2;
+    max-height: calc(
+        var(--week-cal-untimed-rows) * var(--week-cal-chip-h) +
+        (var(--week-cal-untimed-rows) - 1) * 4px + 12px
+    );
+    overflow-y: auto;
+    scrollbar-width: thin;
     grid-row: 2;
     border-right: 1px solid var(--border-color);
     border-bottom: 1px solid var(--border-color);
@@ -2612,54 +2622,72 @@ body .task-info-row {
 }
 
 /* ==========================================================================
-   Workspace: UM layout so. Listas e calendario sempre visiveis na mesma tela,
-   com um divisor arrastavel a definir a proporcao. O "modo foco" deixou de ser
-   um segundo layout: passou a ser apenas silencio (esconde o cromo).
+   Workspace em DUAS PAGINAS (>= 1024px). A tela principal sao as listas —
+   Habitos | Atividades lado a lado, com a largura toda. O calendario vive numa
+   segunda pagina, a direita: a faixa com a seta › (ou F, ou → a partir da
+   coluna Atividades) desliza tudo para o lado; a faixa ‹ (ou F, ou ←) volta.
+
+   Sem embrulhos no HTML: os filhos do .container ficam numa grelha com 200% da
+   largura — [listas | ›] [‹ | calendario] — e deslizam juntos com `translate`
+   (100cqw = a largura do proprio .container). Em <= 1023px nada disto se aplica:
+   tablet e telemovel continuam como estavam.
    ========================================================================== */
+.pager-rail {
+    display: none;
+}
+
 @media (min-width: 1024px) {
     body.workspace {
         overflow: hidden;
     }
 
     body.workspace .container {
-        --workspace-split: 42%;
+        --pager-rail-w: 40px;
+        --pager-gutter: 14px;
+        --pager-slide: 0.44s cubic-bezier(0.22, 0.8, 0.24, 1);
         width: 100%;
         height: 100dvh;
-        padding: 10px 14px 8px;
+        padding: 10px 0 8px;
         display: grid;
-        grid-template-columns: var(--workspace-split) 12px minmax(0, 1fr);
+        grid-template-columns:
+            calc(100% - var(--pager-rail-w)) var(--pager-rail-w)
+            var(--pager-rail-w) calc(100% - var(--pager-rail-w));
         grid-template-rows: auto minmax(0, 1fr) auto;
         gap: 0;
+        /* clip (e nao hidden): a pagina escondida nunca pode ser "rolada" para a
+           vista por um focus() ou scrollIntoView() */
         overflow: hidden;
+        overflow: clip;
+        container-type: inline-size;
     }
 
+    /* as duas paginas deslizam juntas */
+    body.workspace .container > * {
+        transition: translate var(--pager-slide);
+    }
+
+    body.workspace.pager-on-calendar .container > * {
+        translate: -100cqw 0;
+    }
+
+    /* --- pagina 1: listas --- */
     body.workspace .app-bar {
         grid-column: 1;
         grid-row: 1;
+        margin-left: var(--pager-gutter);
     }
 
-    body.workspace.workspace-swapped .app-bar {
-        grid-column: 3;
-        padding-left: 12px;
-    }
-
-    /* --- coluna das listas: habitos em cima (so o que precisam), atividades
-       ficam com todo o espaco restante --- */
+    /* Habitos e Atividades lado a lado, cada coluna rola por dentro */
     body.workspace .tasks-container {
         grid-column: 1;
         grid-row: 2;
+        margin-left: var(--pager-gutter);
         display: grid;
-        grid-template-columns: 1fr;
-        grid-template-rows: minmax(0, auto) minmax(0, 1fr);
-        gap: 10px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+        gap: 28px;
         min-height: 0;
         overflow: hidden;
-    }
-
-    /* a coluna dos habitos encolhe ao conteudo — nao reserva altura a toa */
-    body.workspace #mobile-panel-dailies .tasks-list {
-        flex: 0 1 auto;
-        max-height: 34vh;
     }
 
     /* nada de altura minima reservada dentro do workspace */
@@ -2700,10 +2728,6 @@ body .task-info-row {
         display: none;
     }
 
-    body.workspace .tasks-container::before {
-        display: none;
-    }
-
     body.workspace .tasks-column {
         display: flex;
         flex-direction: column;
@@ -2729,50 +2753,212 @@ body .task-info-row {
         flex: 0 0 auto;
     }
 
+    /* fechada (abre-se pelo menu ⋯), a seccao nao tem cartoes: sem a linha
+       solta no fundo da coluna */
+    body.workspace .completed-section:not(.is-open),
+    body.workspace .scheduled-section:not(.is-open) {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: none;
+    }
+
     body.workspace .completed-list,
     body.workspace .scheduled-list {
         max-height: 24vh;
         overflow-y: auto;
     }
 
-    /* --- divisor: substitui a escolha entre "modos" por uma proporcao --- */
-    body.workspace .workspace-divider {
-        grid-column: 2;
+    /* estatisticas: faixa fina por baixo das listas */
+    body.workspace .stats-section {
+        grid-column: 1;
+        grid-row: 3;
+        align-self: end;
+        margin: 0 0 0 var(--pager-gutter);
+        padding: 6px 0 0;
+        border-top: 1px solid var(--border-color);
+    }
+
+    body.workspace .stats-section-title,
+    body.workspace .stats-section-subtitle {
+        display: none;
+    }
+
+    body.workspace .stats-grid {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 12px;
+        margin: 0;
+        padding-bottom: 2px;
+        scrollbar-width: thin;
+    }
+
+    body.workspace .stats-card {
+        flex: 0 0 auto;
+        flex-direction: row;
+        align-items: baseline;
+        gap: 5px;
+        padding: 0;
+        margin: 0;
+        background: none;
+        border: none;
+        box-shadow: none;
+        white-space: nowrap;
+    }
+
+    body.workspace .stats-value {
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    body.workspace .stats-label {
+        font-size: 10.5px;
+        color: var(--text-secondary);
+        text-transform: none;
+        letter-spacing: 0;
+    }
+
+    body.workspace .footer {
+        display: none;
+    }
+
+    /* --- faixas com seta: a passagem entre as duas paginas --- */
+    body.workspace .pager-rail {
         grid-row: 1 / -1;
-        align-self: stretch;
-        cursor: col-resize;
-        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        min-height: 0;
+        margin: 0;
+        padding: 12px 0;
+        border: none;
+        border-radius: 14px;
+        background: transparent;
+        color: var(--text-secondary);
+        font: inherit;
+        cursor: pointer;
+        transition: translate var(--pager-slide), background 0.18s ease, color 0.18s ease;
     }
 
-    body.workspace .workspace-divider::after {
-        content: '';
-        position: absolute;
-        left: 50%;
-        top: 6px;
-        bottom: 6px;
-        width: 1px;
-        background: var(--border-color);
-        transform: translateX(-50%);
-        transition: background 0.15s ease, width 0.15s ease;
+    body.workspace .pager-rail-next {
+        grid-column: 2;
     }
 
-    body.workspace .workspace-divider:hover::after,
-    body.workspace .workspace-divider:focus-visible::after,
-    body.workspace .workspace-divider.is-dragging::after {
-        background: var(--blue-primary);
-        width: 3px;
-    }
-
-    /* --- coluna do calendario: altura toda --- */
-    body.workspace .week-calendar-section {
+    body.workspace .pager-rail-prev {
         grid-column: 3;
-        grid-row: 1 / 3;
+    }
+
+    /* os filhos nao roubam os eventos de arrasto (dragenter/leave na faixa) */
+    body.workspace .pager-rail > * {
+        pointer-events: none;
+    }
+
+    body.workspace .pager-rail-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 1px solid var(--border-color);
+        background: var(--bg-card);
+        transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease, background 0.18s ease;
+    }
+
+    body.workspace .pager-rail-label {
+        writing-mode: vertical-rl;
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        opacity: 0.75;
+    }
+
+    body.workspace .pager-rail-kbd {
+        font-family: inherit;
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 1;
+        padding: 3px 5px;
+        border-radius: 4px;
+        border: 1px solid var(--border-color);
+        color: var(--text-secondary);
+        opacity: 0.6;
+    }
+
+    body.workspace .pager-rail-next:hover {
+        background: linear-gradient(270deg, rgba(124, 158, 255, 0.09) 0%, rgba(124, 158, 255, 0) 100%);
+    }
+
+    body.workspace .pager-rail-prev:hover {
+        background: linear-gradient(90deg, rgba(124, 158, 255, 0.09) 0%, rgba(124, 158, 255, 0) 100%);
+    }
+
+    body.workspace .pager-rail:hover,
+    body.workspace .pager-rail:focus-visible,
+    body.workspace .pager-rail.is-drag-hover {
+        color: var(--blue-primary);
+    }
+
+    body.workspace .pager-rail:hover .pager-rail-icon,
+    body.workspace .pager-rail:focus-visible .pager-rail-icon {
+        border-color: var(--blue-primary);
+        box-shadow: 0 0 0 4px rgba(124, 158, 255, 0.14);
+    }
+
+    body.workspace .pager-rail-next:hover .pager-rail-icon {
+        transform: translateX(2px);
+    }
+
+    body.workspace .pager-rail-prev:hover .pager-rail-icon {
+        transform: translateX(-2px);
+    }
+
+    body.workspace .pager-rail:focus-visible {
+        outline: 2px solid var(--blue-primary);
+        outline-offset: -4px;
+    }
+
+    /* a arrastar um cartao: a faixa mostra que tambem e um caminho */
+    body.workspace.pager-dragging .pager-rail {
+        background: rgba(124, 158, 255, 0.05);
+        outline: 1px dashed rgba(124, 158, 255, 0.35);
+        outline-offset: -5px;
+    }
+
+    /* parado em cima da faixa: enche ate deslizar (DRAG_DWELL_MS em calendar-pager.js) */
+    body.workspace .pager-rail.is-drag-hover {
+        background: rgba(124, 158, 255, 0.14);
+    }
+
+    body.workspace .pager-rail.is-drag-hover .pager-rail-icon {
+        animation: pager-dwell 0.45s ease-out forwards;
+    }
+
+    @keyframes pager-dwell {
+        from {
+            box-shadow: 0 0 0 0 rgba(124, 158, 255, 0.45);
+        }
+        to {
+            border-color: var(--blue-primary);
+            background: rgba(124, 158, 255, 0.28);
+            box-shadow: 0 0 0 9px rgba(124, 158, 255, 0);
+            transform: scale(1.12);
+        }
+    }
+
+    /* --- pagina 2: calendario com a largura toda --- */
+    body.workspace .week-calendar-section {
+        grid-column: 4;
+        grid-row: 1 / -1;
         display: flex;
         flex-direction: column;
         min-height: 0;
-        margin-top: 0;
-        padding-top: 0;
-        padding-left: 12px;
+        margin: 0;
+        padding: 0 var(--pager-gutter) 0 0;
         border-top: none;
     }
 
@@ -2809,9 +2995,6 @@ body .task-info-row {
         top: var(--week-cal-header-h, 44px);
         z-index: 5;
         background: #171a26;
-        max-height: 22vh;
-        overflow-y: auto;
-        scrollbar-width: thin;
     }
 
     body.workspace .week-cal-day-header {
@@ -2824,89 +3007,6 @@ body .task-info-row {
         opacity: 0.75;
     }
 
-    /* --- lados trocados (botao ⇅): calendario a esquerda --- */
-    body.workspace.workspace-swapped .container {
-        grid-template-columns: minmax(0, 1fr) 12px var(--workspace-split);
-    }
-
-    body.workspace.workspace-swapped .tasks-container {
-        grid-column: 3;
-        grid-row: 2;
-    }
-
-    body.workspace.workspace-swapped .week-calendar-section {
-        grid-column: 1;
-        grid-row: 1 / 3;
-        padding-left: 0;
-        padding-right: 12px;
-    }
-
-    /* --- estatisticas: faixa fina no fundo das listas, ja nao uma seccao --- */
-    /* estatisticas: faixa fina por baixo do calendario, do lado direito */
-    body.workspace .stats-section {
-        grid-column: 3;
-        grid-row: 3;
-        align-self: end;
-        margin: 0;
-        padding: 6px 0 0 12px;
-        border-top: 1px solid var(--border-color);
-    }
-
-    body.workspace.workspace-swapped .stats-section {
-        grid-column: 1;
-        grid-row: 3;
-        padding-left: 0;
-        padding-right: 12px;
-    }
-
-    body.workspace .stats-section-title,
-    body.workspace .stats-section-subtitle {
-        display: none;
-    }
-
-    body.workspace .stats-grid {
-        display: flex;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        gap: 12px;
-        margin: 0;
-        padding-bottom: 2px;
-        scrollbar-width: thin;
-    }
-
-    body.workspace .stats-card {
-        white-space: nowrap;
-    }
-
-    body.workspace .stats-card {
-        flex: 0 0 auto;
-        flex-direction: row;
-        align-items: baseline;
-        gap: 5px;
-        padding: 0;
-        margin: 0;
-        background: none;
-        border: none;
-        box-shadow: none;
-    }
-
-    body.workspace .stats-value {
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-    body.workspace .stats-label {
-        font-size: 10.5px;
-        color: var(--text-secondary);
-        text-transform: none;
-        letter-spacing: 0;
-    }
-
-    body.workspace .footer {
-        display: none;
-    }
-
-    /* o ⇅ (trocar lados) vive no header enquanto nao estamos em silencio */
     /* --- itens do calendario mais legiveis em colunas estreitas --- */
     body.workspace .week-cal-chip,
     body.workspace .week-cal-block-main {
@@ -2948,6 +3048,13 @@ body .task-info-row {
     body.workspace .week-cal-block:hover .week-cal-drag-handle {
         opacity: 1;
         width: auto;
+    }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+    body.workspace .container > *,
+    body.workspace .pager-rail {
+        transition: none;
     }
 }
 
@@ -3410,4 +3517,18 @@ body .task-info-row {
 a.header-menu-choice {
     display: block;
     text-decoration: none;
+}
+
+/* scrollbar fina dentro da faixa sem hora (indica que ha mais itens) */
+.week-cal-untimed::-webkit-scrollbar {
+    width: 6px;
+}
+
+.week-cal-untimed::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 3px;
+}
+
+.week-cal-untimed::-webkit-scrollbar-track {
+    background: transparent;
 }

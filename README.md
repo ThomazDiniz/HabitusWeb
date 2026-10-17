@@ -13,7 +13,7 @@ Este ficheiro é a **fonte de verdade** do produto para evolução futura (por e
 | **Stack** | HTML5, CSS3, JavaScript (ES6+), sem frameworks |
 | **Persistência** | `localStorage` (chave principal `habitus_data`) |
 | **i18n** | 9 idiomas; preferência em `habitus_language` |
-| **UI** | Duas grandes áreas: **listas** (**Hábitos** + **Atividades**, em pt-BR) e **calendário semanal** (abaixo, com scroll na página). No código mantêm-se `task_type`: `daily` / `todo`. **Pesquisa global** no header (campo central). |
+| **UI** | Duas páginas em ecrã largo: a principal são as **listas** (**Hábitos** \| **Atividades** lado a lado, em pt-BR); o **calendário semanal** fica à direita e desliza para a vista com a seta **›** ou **F** (ver *Tela em duas páginas*). No código mantêm-se `task_type`: `daily` / `todo`. **Pesquisa global** na barra da app, no topo das listas. |
 
 ---
 
@@ -114,20 +114,41 @@ Este ficheiro é a **fonte de verdade** do produto para evolução futura (por e
   - **Ícone ✓ (concluir)**: alterna pendente/concluída (`TasksManager.toggleTaskStatus`), igual às listas
 - Títulos dos botões e textos traduzíveis (`weekCalendar*`, `weekCalendarDragHandle`, `weekCalendarNowLine`, `weekCalendarCompletedTitle`, `weekCalendarCompletedTodosTitle`, etc.); **não** há parágrafo de dicas longas abaixo do calendário (só os painéis opcionais de concluídas, quando houver)
 
+### Tela em duas páginas: listas | calendário
+
+Em ecrã largo (**≥1024px**) a tela deixou de mostrar listas e calendário ao mesmo tempo. A **vista principal são as listas** — **Hábitos e Atividades lado a lado** (como antes do workspace), cada coluna com a largura de meia tela e scroll próprio. O **calendário vive numa segunda página, à direita**, com a largura toda, e só aparece quando se pede:
+
+| Para ir ao calendário | Para voltar às listas |
+|---|---|
+| faixa **›** na borda direita das listas | faixa **‹** à esquerda da barra do calendário |
+| **F** | **F** |
+| **→** com a coluna Atividades (a mais à direita) selecionada, ou no campo *Adicionar atividade* vazio | **←** |
+| **⋯ → Tela → Calendário (F)** | **Esc** |
+
+- **Deslizar, não trocar**: os filhos do `.container` ficam numa grelha com **200%** da largura — `[listas | ›] [‹ | calendário]` — e deslizam juntos com `translate: -100cqw` (o `.container` é `container-type: inline-size`, por isso `100cqw` é exatamente a largura de uma página). Transição de **0,44s**; com `prefers-reduced-motion` é instantânea. O HTML não ganhou embrulhos: abaixo de 1024px o layout é o de sempre.
+- **A página fora da tela fica `inert`** (`CalendarPagerManager.syncInert`): o Tab não entra nela, não recebe cliques nem é lida por leitores de ecrã. O `.container` usa `overflow: clip` (e não `hidden`) para que nenhum `focus()`/`scrollIntoView()` consiga "rolar" a página escondida para a vista.
+- **Arrastar entre páginas**: ao arrastar um cartão, as faixas ganham contorno tracejado; parar **450ms** em cima da faixa **›** desliza para o calendário e larga-se na grelha (agendar). O mesmo pela faixa **‹** leva um item do calendário de volta às listas (desagendar). Durante o arrasto nenhuma página fica `inert`, para o cartão poder ser largado do outro lado.
+- **Atalhos a partir do calendário**: **/**, **N** e **H** voltam primeiro às listas e depois focam o campo.
+- **Ao abrir a app começa-se sempre nas listas** (o estado da página não é gravado). O calendário já vem centrado na hora atual (`scrollCalendarToNow`).
+- **Estatísticas**: a faixa fina passou para o fundo das listas (antes ficava por baixo do calendário).
+- **Saíram**: o **divisor arrastável** e o **Trocar lados** — não fazem sentido com páginas inteiras. As chaves `habitus-workspace-split` e `habitus-workspace-side` são apagadas do `localStorage` no arranque.
+- **Telemóvel (≤640px)**: tudo igual (separadores + swipe); o **F** troca para o separador do calendário e volta ao anterior. **Tablet (641–1023px)**: listas lado a lado e calendário por baixo, como antes; o **F** rola até ao calendário e volta ao topo.
+- Código: `js/calendar-pager.js` (`CalendarPagerManager`), integração das setas em `js/keyboard-nav.js` e dos atalhos em `setupShortcuts` (`app.js`). Textos: `calendarPageLabel`, `calendarPageOpenTitle`, `calendarPageBackTitle` nos 9 idiomas.
+
 ### Sem header: barra da app + barra do calendário
 
 O **header fixo foi removido**. O que havia nele foi redistribuído:
 
-- **Barra da app** (`.app-bar`, topo da coluna das listas): apenas a **pesquisa global** e o menu **⋯**. No modo foco fica só o **⋯**.
+- **Barra da app** (`.app-bar`, topo da página das listas): apenas a **pesquisa global** e o menu **⋯**.
 - **Data, relógio e a etiqueta «Hoje»** mudaram-se para a **barra do calendário**, ao lado do intervalo da semana e da navegação (‹ Hoje ›) — é onde a informação de «agora» faz sentido. Mesmos IDs (`header-today-date`, `header-today-clock`), atualizados por `WeekCalendarManager`.
-- Saíram de vez: o título **Habitus**, o botão de **alternar listas/calendário** (ambos estão à vista) e os botões flutuantes **F** e **⇅**.
+- Saíram de vez: o título **Habitus** e os botões flutuantes **F** e **⇅**. A passagem listas ↔ calendário faz-se pelas faixas **›** / **‹** (ver *Tela em duas páginas*).
 - **Ecrãs estreitos (≤640px)**: barra de **três separadores** (Hábitos / Atividades / **Hoje**) e **swipe** horizontal; o separador ativo fica em `sessionStorage` (`habitus-mobile-tab`).
 
 ### Tudo o que é ocasional vive no **⋯**
 
 | Grupo | Conteúdo |
 |---|---|
-| **Tela** | **Foco (F)** e **Trocar lados** |
+| **Tela** | **Calendário (F)** — desliza para a página do calendário |
 | **Filtros** | **Todas / Hoje / Sem data / Futuras** e as **tags** (por Atividades e por Hábitos) |
 | **Ver** | **Concluídas (n)**, **Hábitos agendados (n)** e **Apagar concluídas** (com Desfazer) |
 | **Idioma** | seletor dos 9 idiomas |
@@ -147,6 +168,7 @@ Os cartões usam a mesma linguagem do calendário: **hábitos amarelos** (`--str
 - **Carga do dia**: cada cabeçalho mostra o **tempo agendado** desse dia (`1h30`, `6h`), somando as durações dos itens com hora — dá para ver de relance se o dia está cheio.
 - **Filtro «Atrasadas (n)»**: aparece nos filtros do menu só quando existem atividades por fazer com data passada, e destaca-se a vermelho.
 - **A faixa de itens sem hora fica fixa** por baixo dos cabeçalhos ao percorrer as horas (antes desaparecia no scroll); o `--week-cal-header-h` é medido em `requestAnimationFrame` para o encaixe ser exato.
+- **A faixa mostra no máximo 2 itens** (`--week-cal-untimed-rows: 2` sobre `--week-cal-chip-h: 36px`, com scroll interno para os restantes). Antes crescia com o número de itens: num dia com 7 itens sem hora ocupava **198px**; agora são **88px** fixos e os 110px voltaram para a grelha.
 - **Cache por render** (`itemsForDayCached`): cada dia era recalculado 4× (janela horária, carga, itens sem hora, itens com hora).
 
 ### Concluir, adiar e desagendar
@@ -165,7 +187,7 @@ O editor inline passou de uma linha por campo para uma **grelha de 4 colunas**: 
 
 ### Uma só vista
 
-O **modo foco foi removido** (com ele, o botão, a tecla **F** e todo o CSS de um segundo layout). Ficou só a vista padrão, com a densidade compacta que o foco usava — título de cartão a 13px, `padding` de 5px e listas com 4px de intervalo. No menu **⋯** resta **Trocar lados**, que troca a coluna das listas com a do calendário.
+O **modo foco foi removido** (com ele, o botão e todo o CSS de um segundo layout). Ficou só a vista padrão, com a densidade compacta que o foco usava — título de cartão a 13px, `padding` de 5px e listas com 4px de intervalo. A tecla **F** passou a mostrar / esconder o calendário; o **Trocar lados** saiu com a tela em duas páginas.
 
 ### Ajuda no sítio certo (botões «?»)
 
@@ -206,9 +228,9 @@ O texto dos campos **Adicionar atividade / hábito** passa por `Utils.parseQuick
 | `/` | ir para a pesquisa |
 | `N` | novo campo de atividade |
 | `H` | novo campo de hábito |
-| `F` | modo foco |
+| `F` | mostrar / esconder o calendário |
 | `Ctrl/Cmd + Z` | desfazer a última ação (a mesma do aviso com **Desfazer**) |
-| `Esc` | limpar a pesquisa (no campo de pesquisa) |
+| `Esc` | limpar a pesquisa (no campo de pesquisa); no calendário, voltar às listas |
 
 Ignorados dentro de campos de texto e com modais abertos (`setupShortcuts` em `app.js`).
 
@@ -219,9 +241,9 @@ Ignorados dentro de campos de texto e com modais abertos (`setupShortcuts` em `a
 ### Teclado (listas)
 
 - **Setas ↑↓**: mover seleção entre cards na coluna ativa
-- **Setas ←→**: alternar coluna Hábitos / Atividades (labels conforme idioma)
+- **Setas ←→**: alternar coluna Hábitos / Atividades (labels conforme idioma). Em ecrã largo, **→** já na coluna Atividades segue para o **calendário** e **←** no calendário volta às listas
 - **Enter** (com card selecionado): alternar conclusão (checkbox)
-- Nos campos de adicionar: **↓** para o primeiro card; **←→** para mudar de coluna de adição
+- Nos campos de adicionar: **↓** para o primeiro card; **←→** para mudar de coluna de adição (**→** no campo de atividades **vazio** abre o calendário)
 - Ignorado quando modais estão abertos, em inputs, ou durante edição inline específica
 
 ### Pomodoro
@@ -235,7 +257,7 @@ Ignorados dentro de campos de texto e com modais abertos (`setupShortcuts` em `a
 
 ### Estatísticas (rodapé da vista principal)
 
-- Secção **no fim do `.container`**, abaixo do calendário semanal (`#stats-section`): grelha com totais da **semana civil segunda–domingo** (hora local), **hoje**, e agregados de **Pomodoro** (ver acima).
+- Secção **no fim do `.container`** (`#stats-section`); em ecrã largo é uma faixa fina no **fundo da página das listas**, abaixo das duas colunas: grelha com totais da **semana civil segunda–domingo** (hora local), **hoje**, e agregados de **Pomodoro** (ver acima).
 - **Atividades concluídas (semana / hoje)**: contagens com base em `completed_at` (ISO) para `task_type === "todo"` e `status === "done"`.
 - **Hábitos concluídos hoje** e **melhor sequência (recorde)**: derivados dos hábitos ativos; o recorde usa o máximo entre `streak_count` e `max_streak` nos cartões.
 - Módulo: `js/stats.js` (`StatsManager.render`, chamado no final de `RenderManager.renderAll`).
@@ -281,9 +303,9 @@ Ignorados dentro de campos de texto e com modais abertos (`setupShortcuts` em `a
 1. Clonar ou descarregar o repositório e abrir `index.html` num navegador moderno.
 2. **Atividades / Hábitos**: usar `+` ou os campos de texto e Enter; nas atividades pendentes, **Definir para hoje** agenda para hoje à hora corrente. Com o **editor completo** do cartão aberto (hábitos ou atividades), **clicar fora do cartão** guarda.
 3. **Calendário**: navegar a semana, arrastar itens, editar título inline ou abrir o modal com o lápis para hora e outros campos.
-4. **Alternar vista**: botão no topo para saltar entre listas e calendário.
+4. **Calendário**: a faixa **›** na borda direita (ou **F**) desliza para ele; a faixa **‹**, **F**, **←** ou **Esc** voltam às listas.
 5. **Lembretes**: ativar o sininho no header (🔔), aceitar notificações; com `due_time` definido, o navegador pode avisar no minuto correspondente (atividades com data **hoje**; hábitos agendados para **hoje**).
-6. **Estatísticas**: no final da página, resumo da semana, conclusões de hoje e totais de Pomodoro (acumulados).
+6. **Estatísticas**: faixa fina no fundo das listas, com o resumo da semana, conclusões de hoje e totais de Pomodoro (acumulados).
 
 ---
 
@@ -296,7 +318,7 @@ HabitusWeb/
 ├── styles.css           # Tema, layout, calendário, responsivo
 ├── i18n.js              # Motor i18n + pt-BR (fallback); carrega i18n/<lang>.js a pedido
 ├── i18n/                # en, es, zh, ja, de, it, pt, fr — um ficheiro por idioma
-├── app.js               # DOMContentLoaded, listeners globais, `window.updateUI`, toggle de vista
+├── app.js               # DOMContentLoaded, listeners globais, atalhos, `window.updateUI`
 ├── README.md            # Este documento (fonte de verdade)
 ├── LICENSE
 └── js/
@@ -314,12 +336,13 @@ HabitusWeb/
     ├── keyboard-nav.js  # Navegação por teclado nas listas
     ├── mobile-views.js  # ≤640px: tabs + swipe entre hábitos, atividades e calendário (hoje)
     ├── week-calendar.js # Vista semanal, DnD, edição inline, hora
+    ├── calendar-pager.js # ≥1024px: tela em duas páginas (listas | calendário), faixas › ‹, F, inert
     ├── render.js        # RenderManager.renderAll(), cartões sem listeners + delegação por lista
     ├── modal.js         # Modal de task/daily e Pomodoro (referência)
     └── README.md        # Notas técnicas dos módulos
 ```
 
-Ordem de scripts em `index.html`: i18n e dados primeiro; `mobile-views.js` antes de `week-calendar.js`; `week-calendar.js` antes de `render.js`; `app.js` por último.
+Ordem de scripts em `index.html`: i18n e dados primeiro; `mobile-views.js` antes de `week-calendar.js`; `week-calendar.js` e `calendar-pager.js` antes de `render.js`; `app.js` por último.
 
 ---
 

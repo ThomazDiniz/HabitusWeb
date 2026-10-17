@@ -42,7 +42,6 @@ function startApp() {
     }
 
     setupWorkspace();
-    setupWorkspaceSide();
     setupHeaderMenu();
     setupShortcuts();
     setupHints();
@@ -97,8 +96,10 @@ function setupHints() {
  * Atalhos globais:
  *   /        pesquisar
  *   N        nova atividade      H  novo hábito
+ *   F        mostrar / esconder o calendário (ver js/calendar-pager.js)
  *   Ctrl+Z   desfazer a última ação (a mesma do aviso com "Desfazer")
- *   Esc      limpar a pesquisa
+ *   Esc      limpar a pesquisa; no calendário, voltar às listas
+ * As setas ← → (passar das listas ao calendário e voltar) vivem em keyboard-nav.js.
  */
 function setupShortcuts() {
     const isTypingIn = (el) =>
@@ -110,6 +111,15 @@ function setupShortcuts() {
 
     const modalOpen = () =>
         [...document.querySelectorAll('.modal-overlay')].some((m) => m.style.display === 'flex');
+
+    const pager = typeof CalendarPagerManager !== 'undefined' ? CalendarPagerManager : null;
+    // pesquisa e campos de adicionar vivem na pagina das listas
+    const toLists = () => {
+        if (pager && pager.isCalendarShown()) pager.show('lists');
+    };
+    const inlineEditing = () =>
+        typeof InlineEditManager !== 'undefined' &&
+        (InlineEditManager.editingTaskId != null || InlineEditManager.editingDaysOfWeekTaskId != null);
 
     document.addEventListener('keydown', (e) => {
         const el = e.target;
@@ -139,10 +149,26 @@ function setupShortcuts() {
         if (isTypingIn(el) || modalOpen()) return;
         if (e.ctrlKey || e.metaKey || e.altKey) return;
 
+        if ((e.key === 'f' || e.key === 'F') && pager && !inlineEditing()) {
+            e.preventDefault();
+            pager.toggle();
+            return;
+        }
+
+        if (e.key === 'Escape' && pager && pager.isCalendarShown()) {
+            const menuPanel = document.getElementById('header-menu-panel');
+            if (!menuPanel || menuPanel.hidden) {
+                e.preventDefault();
+                pager.show('lists');
+            }
+            return;
+        }
+
         if (e.key === '/') {
             const search = document.getElementById('global-search-input');
             if (search) {
                 e.preventDefault();
+                toLists();
                 search.focus();
                 search.select();
             }
@@ -153,6 +179,7 @@ function setupShortcuts() {
             const input = document.getElementById('add-task-input');
             if (input) {
                 e.preventDefault();
+                toLists();
                 input.focus();
             }
             return;
@@ -162,6 +189,7 @@ function setupShortcuts() {
             const input = document.getElementById('add-daily-input');
             if (input) {
                 e.preventDefault();
+                toLists();
                 input.focus();
             }
         }
@@ -169,81 +197,26 @@ function setupShortcuts() {
 }
 
 /**
- * Workspace: listas e calendario na mesma tela (>= 1024px), com um divisor
- * arrastavel a definir a proporcao. Substitui a alternancia entre "modos".
+ * Workspace (>= 1024px): tela em duas paginas — listas (Habitos | Atividades lado
+ * a lado) e, a direita, o calendario, que so desliza para a vista quando se pede
+ * (ver js/calendar-pager.js). Substitui o divisor arrastavel e o "Trocar lados".
  */
 function setupWorkspace() {
-    const SPLIT_KEY = 'habitus-workspace-split';
-    const MIN_PCT = 24;
-    const MAX_PCT = 62;
-
     document.body.classList.add('workspace');
 
-    const container = document.querySelector('.container');
-    const divider = document.getElementById('workspace-divider');
-    if (!container || !divider) return;
-
-    const apply = (pct, persist = true) => {
-        const clamped = Math.max(MIN_PCT, Math.min(MAX_PCT, pct));
-        container.style.setProperty('--workspace-split', `${clamped}%`);
-        divider.setAttribute('aria-valuenow', String(Math.round(clamped)));
-        if (persist) {
-            try {
-                localStorage.setItem(SPLIT_KEY, String(clamped));
-            } catch (e) {
-                /* ignore */
-            }
-        }
-        return clamped;
-    };
-
-    let current = 42;
+    // preferencias do layout antigo (divisor e lados) ja nao se aplicam
     try {
-        const saved = parseFloat(localStorage.getItem(SPLIT_KEY));
-        if (!Number.isNaN(saved)) current = saved;
+        localStorage.removeItem('habitus-workspace-split');
+        localStorage.removeItem('habitus-workspace-side');
     } catch (e) {
         /* ignore */
     }
-    current = apply(current, false);
 
-    const pctFromX = (clientX) => {
-        const rect = container.getBoundingClientRect();
-        const raw = ((clientX - rect.left) / rect.width) * 100;
-        return document.body.classList.contains('workspace-swapped') ? 100 - raw : raw;
-    };
+    if (typeof CalendarPagerManager !== 'undefined') {
+        CalendarPagerManager.init();
+    }
 
-    divider.addEventListener('mousedown', (e) => {
-        e.preventDefault();
-        divider.classList.add('is-dragging');
-        document.body.style.userSelect = 'none';
-
-        const onMove = (ev) => {
-            current = apply(pctFromX(ev.clientX));
-        };
-        const onUp = () => {
-            divider.classList.remove('is-dragging');
-            document.body.style.userSelect = '';
-            document.removeEventListener('mousemove', onMove);
-            document.removeEventListener('mouseup', onUp);
-            if (typeof WeekCalendarManager !== 'undefined') WeekCalendarManager.render();
-        };
-
-        document.addEventListener('mousemove', onMove);
-        document.addEventListener('mouseup', onUp);
-    });
-
-    // acessivel pelo teclado
-    divider.addEventListener('keydown', (e) => {
-        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-        e.preventDefault();
-        current = apply(current + (e.key === 'ArrowLeft' ? -2 : 2));
-    });
-
-    divider.addEventListener('dblclick', () => {
-        current = apply(42);
-    });
-
-    // ao arrancar, mostrar a hora atual
+    // o calendario abre ja centrado na hora atual
     requestAnimationFrame(() => requestAnimationFrame(scrollCalendarToNow));
 }
 
@@ -330,44 +303,6 @@ function scrollCalendarToNow() {
     const headerH = headers ? headers.getBoundingClientRect().height : 0;
     const usable = Math.max(80, scroller.clientHeight - headerH);
     scroller.scrollTop = Math.max(0, y - headerH - usable / 2);
-}
-
-/** Lado do workspace: listas a esquerda (predefinicao) ou a direita */
-function setupWorkspaceSide() {
-    const LAYOUT_STORAGE_KEY = 'habitus-workspace-side'; // 'lists-left' | 'lists-right'
-    const layoutBtn = document.getElementById('focus-layout-btn');
-
-    const applyWorkspaceSide = (mode) => {
-        const swapped = mode === 'lists-right';
-        document.body.classList.toggle('workspace-swapped', swapped);
-        if (layoutBtn) {
-            layoutBtn.textContent = t('swapSidesLabel');
-            layoutBtn.classList.toggle('is-active', swapped);
-            layoutBtn.setAttribute('aria-pressed', swapped ? 'true' : 'false');
-        }
-        try {
-            localStorage.setItem(LAYOUT_STORAGE_KEY, swapped ? 'lists-right' : 'lists-left');
-        } catch (e) {
-            /* ignore */
-        }
-        requestAnimationFrame(() => requestAnimationFrame(scrollCalendarToNow));
-    };
-
-    if (layoutBtn) {
-        layoutBtn.addEventListener('click', () => {
-            applyWorkspaceSide(
-                document.body.classList.contains('workspace-swapped') ? 'lists-left' : 'lists-right'
-            );
-        });
-    }
-
-    let stored = 'lists-left';
-    try {
-        if (localStorage.getItem(LAYOUT_STORAGE_KEY) === 'lists-right') stored = 'lists-right';
-    } catch (e) {
-        /* ignore */
-    }
-    applyWorkspaceSide(stored);
 }
 
 function setupEventListeners() {
@@ -481,8 +416,7 @@ function updateMenuViewControls() {
     const aLink = document.getElementById('about-link');
     if (aLink) aLink.textContent = `ⓘ ${t('aboutLabel')}`;
 
-    const lBtn = document.getElementById('focus-layout-btn');
-    if (lBtn) lBtn.textContent = t('swapSidesLabel');
+    if (typeof CalendarPagerManager !== 'undefined') CalendarPagerManager.updateLabels();
 
     const cBtn = document.getElementById('menu-toggle-completed');
     const sBtn = document.getElementById('menu-toggle-scheduled');

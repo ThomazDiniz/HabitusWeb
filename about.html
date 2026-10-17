@@ -119,13 +119,14 @@
     <p>Nas listas, hábitos são <span style="color:var(--yellow)">amarelos</span> e atividades <span style="color:var(--blue)">azuis</span> — a mesma cor que usam no calendário.</p>
 
     <h2>A tela</h2>
-    <p>Listas à esquerda (hábitos em cima, atividades embaixo) e o calendário da semana à direita, sempre visíveis ao mesmo tempo. A página não rola: cada lista e o calendário rolam por dentro.</p>
+    <p>A tela principal são as listas: <strong>hábitos e atividades lado a lado</strong>, com a largura toda. O calendário da semana fica numa segunda página, à direita, e só aparece quando você pede. A página não rola: cada lista e o calendário rolam por dentro.</p>
     <ul>
-        <li><strong>Divisor arrastável</strong> entre as duas colunas define a proporção; duplo clique volta ao padrão.</li>
-        <li><strong>Trocar lados</strong> (no menu <code>⋯</code>) põe o calendário à esquerda.</li>
+        <li>Clique na <strong>faixa com a seta ›</strong> na borda direita (ou aperte <kbd>F</kbd>) e tudo desliza para o lado, mostrando o calendário com a largura toda.</li>
+        <li>Para voltar, a <strong>faixa ‹</strong> à esquerda da barra do calendário, <kbd>F</kbd>, <kbd>←</kbd> ou <kbd>Esc</kbd>.</li>
+        <li>No teclado, <kbd>→</kbd> na coluna Atividades (a mais à direita) segue para o calendário.</li>
         <li>A <strong>grade de horas se adapta</strong> ao que existe na semana: nunca começa depois das 9h nem acaba antes das 19h, e se abre para caber o primeiro e o último compromisso.</li>
         <li>Cada dia mostra o <strong>tempo agendado</strong> (<code>1h30</code>, <code>6h</code>) para você ver se o dia está cheio.</li>
-        <li>Abaixo do calendário, uma faixa com as <strong>estatísticas</strong> da semana e do Pomodoro.</li>
+        <li>Abaixo das listas, uma faixa com as <strong>estatísticas</strong> da semana e do Pomodoro.</li>
     </ul>
 
     <h2>Escrever ao adicionar</h2>
@@ -157,6 +158,7 @@
     <h2>Calendário</h2>
     <ul>
         <li><strong>Arraste</strong> uma tarefa da lista para a grade para agendar (encaixa de 30 em 30 minutos). Use o <code>⋮</code> para mover dentro do calendário.</li>
+        <li>Como o calendário fica na outra página, arraste o cartão até a <strong>faixa ›</strong> e espere um instante: a tela desliza e você larga na grade. O caminho inverso (faixa <strong>‹</strong>) leva um item do calendário de volta às listas.</li>
         <li>Largar na <strong>faixa do topo</strong> mantém o dia e tira a hora; largar de volta <strong>na lista</strong> tira do calendário.</li>
         <li>Arraste a <strong>aresta de baixo</strong> de um bloco para mudar a duração.</li>
         <li><strong>Duplo clique</strong> num espaço vazio cria uma tarefa naquele dia e hora.</li>
@@ -169,15 +171,16 @@
         <tr><td><kbd>N</kbd></td><td>nova atividade</td></tr>
         <tr><td><kbd>H</kbd></td><td>novo hábito</td></tr>
         <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>navegar entre cartões</td></tr>
-        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>trocar de coluna</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>trocar de coluna; <kbd>→</kbd> na coluna Atividades abre o calendário e <kbd>←</kbd> no calendário volta</td></tr>
+        <tr><td><kbd>F</kbd></td><td>mostrar / esconder o calendário</td></tr>
         <tr><td><kbd>Enter</kbd></td><td>concluir o cartão selecionado</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>desfazer a última ação</td></tr>
-        <tr><td><kbd>Esc</kbd></td><td>limpar a pesquisa / fechar</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>limpar a pesquisa / fechar / sair do calendário</td></tr>
     </table>
 
     <h2>No menu ⋯</h2>
     <ul>
-        <li><strong>Tela</strong> — trocar os lados do workspace</li>
+        <li><strong>Tela</strong> — abrir o calendário (o mesmo que <kbd>F</kbd>)</li>
         <li><strong>Filtros</strong> — Todas / Hoje / Atrasadas / Sem data / Futuras, e as tags. Com algum filtro ativo, o <code>⋯</code> ganha um ponto azul</li>
         <li><strong>Ver</strong> — mostrar concluídas, mostrar hábitos agendados para outros dias, apagar concluídas</li>
         <li><strong>Idioma</strong> — 9 idiomas, detectados automaticamente na primeira visita</li>
