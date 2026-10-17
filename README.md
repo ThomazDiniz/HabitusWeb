@@ -130,6 +130,7 @@ Em ecrã largo (**≥1024px**) a tela deixou de mostrar listas e calendário ao 
 - **Arrastar entre páginas**: ao arrastar um cartão, as faixas ganham contorno tracejado; parar **450ms** em cima da faixa **›** desliza para o calendário e larga-se na grelha (agendar). O mesmo pela faixa **‹** leva um item do calendário de volta às listas (desagendar). Durante o arrasto nenhuma página fica `inert`, para o cartão poder ser largado do outro lado.
 - **Atalhos a partir do calendário**: **/**, **N** e **H** voltam primeiro às listas e depois focam o campo.
 - **Ao abrir a app começa-se sempre nas listas** (o estado da página não é gravado). O calendário já vem centrado na hora atual (`scrollCalendarToNow`).
+- **Cartões um pouco maiores** nesta vista, já que cada lista tem meia tela: título **13 → 15px**, `padding` **5/10 → 9/14px**, ✓ **30 → 34px**, badges **11 → 12px**, intervalo entre cartões **4 → 7px**, campos de adicionar e pesquisa a **15px**. Um cartão de uma linha passa de 42px para ~53px, com título e badges centrados no ✓. Telemóvel e tablet mantêm a densidade compacta.
 - **Estatísticas**: a faixa fina passou para o fundo das listas (antes ficava por baixo do calendário).
 - **Saíram**: o **divisor arrastável** e o **Trocar lados** — não fazem sentido com páginas inteiras. As chaves `habitus-workspace-split` e `habitus-workspace-side` são apagadas do `localStorage` no arranque.
 - **Telemóvel (≤640px)**: tudo igual (separadores + swipe); o **F** troca para o separador do calendário e volta ao anterior. **Tablet (641–1023px)**: listas lado a lado e calendário por baixo, como antes; o **F** rola até ao calendário e volta ao topo.
@@ -187,7 +188,7 @@ O editor inline passou de uma linha por campo para uma **grelha de 4 colunas**: 
 
 ### Uma só vista
 
-O **modo foco foi removido** (com ele, o botão e todo o CSS de um segundo layout). Ficou só a vista padrão, com a densidade compacta que o foco usava — título de cartão a 13px, `padding` de 5px e listas com 4px de intervalo. A tecla **F** passou a mostrar / esconder o calendário; o **Trocar lados** saiu com a tela em duas páginas.
+O **modo foco foi removido** (com ele, o botão e todo o CSS de um segundo layout). Ficou só a vista padrão, com a densidade compacta que o foco usava — título de cartão a 13px, `padding` de 5px e listas com 4px de intervalo (em ecrã largo os cartões são um pouco maiores; ver *Tela em duas páginas*). A tecla **F** passou a mostrar / esconder o calendário; o **Trocar lados** saiu com a tela em duas páginas.
 
 ### Ajuda no sítio certo (botões «?»)
 
