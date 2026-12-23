@@ -145,7 +145,7 @@ body {
     background: var(--bg-card-hover);
 }
 
-.export-btn, .import-btn {
+.export-btn, .import-btn, .import-clipboard-btn {
     background: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 8px;
@@ -156,7 +156,7 @@ body {
     transition: all 0.2s ease;
 }
 
-.export-btn:hover, .import-btn:hover {
+.export-btn:hover, .import-btn:hover, .import-clipboard-btn:hover {
     background: var(--blue-hover);
     border-color: var(--blue-primary);
 }
@@ -1267,10 +1267,54 @@ body {
 }
 
 .form-group input:focus,
-.form-group select:focus {
+.form-group select:focus,
+.form-group textarea:focus {
     outline: none;
     border-color: var(--blue-primary);
     background: rgba(0, 0, 0, 0.4);
+}
+
+.import-clipboard-modal-content {
+    max-width: 560px;
+}
+
+.import-clipboard-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.import-clipboard-label-row label {
+    margin-bottom: 0;
+}
+
+.import-clipboard-paste-btn {
+    padding: 5px 12px;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.import-clipboard-textarea {
+    width: 100%;
+    min-height: 200px;
+    max-height: 50vh;
+    resize: vertical;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text-primary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.45;
+    transition: all 0.2s ease;
+}
+
+.import-clipboard-textarea::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.75;
 }
 
 .days-checkboxes {

@@ -91,8 +91,9 @@
                     </div>
                     <div class="header-menu-group header-menu-actions">
                         <button type="button" class="reminders-toggle-btn" id="reminders-toggle-btn" aria-pressed="false">🔕</button>
-                        <button class="export-btn" id="export-btn" title="Exportar">📋</button>
-                        <button class="import-btn" id="import-btn" title="Importar">📥</button>
+                        <button type="button" class="export-btn" id="export-btn" title="Exportar">📋</button>
+                        <button type="button" class="import-btn" id="import-btn" title="Importar arquivo">📥</button>
+                        <button type="button" class="import-clipboard-btn" id="import-clipboard-btn" title="Importar da área de transferência">📝</button>
                     </div>
                 </div>
             </div>
@@ -294,6 +295,36 @@
                 <button class="btn-secondary" id="cancel-task-btn">Cancelar</button>
                 <button class="btn-secondary" id="delete-task-btn" style="display: none;">Deletar</button>
                 <button class="btn-primary" id="save-task-btn">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import from Clipboard Modal -->
+    <div class="modal-overlay" id="import-clipboard-modal" style="display: none;">
+        <div class="modal-content import-clipboard-modal-content">
+            <div class="modal-header">
+                <h3 id="import-clipboard-modal-title" data-i18n="importClipboardTitle">Importar da área de transferência</h3>
+                <button type="button" class="close-btn" id="close-import-clipboard-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <div class="import-clipboard-label-row">
+                        <label for="import-clipboard-textarea" id="import-clipboard-label" data-i18n="importClipboardHint">Cole o JSON exportado abaixo:</label>
+                        <button type="button" class="btn-secondary import-clipboard-paste-btn" id="paste-clipboard-btn" data-i18n="importClipboardPasteBtn">Colar</button>
+                    </div>
+                    <textarea
+                        id="import-clipboard-textarea"
+                        class="import-clipboard-textarea"
+                        rows="10"
+                        spellcheck="false"
+                        data-i18n-placeholder="importClipboardPlaceholder"
+                        placeholder="Cole aqui o JSON copiado ao exportar..."
+                    ></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" id="cancel-import-clipboard-btn" data-i18n="cancel">Cancelar</button>
+                <button type="button" class="btn-primary" id="confirm-import-clipboard-btn" data-i18n="import">Importar</button>
             </div>
         </div>
     </div>

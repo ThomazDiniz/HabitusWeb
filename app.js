@@ -446,11 +446,17 @@ function updateMenuViewControls() {
 const originalUpdateUI = updateUI;
 window.updateUI = function() {
     originalUpdateUI();
-    // Update button titles
-    const exportBtn = document.getElementById('export-btn');
-    const importBtn = document.getElementById('import-btn');
-    if (exportBtn) exportBtn.title = t('export');
-    if (importBtn) importBtn.title = t('import');
+    // Update export/import button titles
+    if (typeof ExportImportManager !== 'undefined' && ExportImportManager.syncLabels) {
+        ExportImportManager.syncLabels();
+    } else {
+        const exportBtn = document.getElementById('export-btn');
+        const importBtn = document.getElementById('import-btn');
+        const importClipboardBtn = document.getElementById('import-clipboard-btn');
+        if (exportBtn) exportBtn.title = t('export');
+        if (importBtn) importBtn.title = t('importFile');
+        if (importClipboardBtn) importClipboardBtn.title = t('importClipboard');
+    }
 
     if (typeof RemindersManager !== 'undefined') {
         RemindersManager.syncToggleButton();

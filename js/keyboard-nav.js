@@ -22,10 +22,9 @@ const KeyboardNavManager = {
     },
 
     isModalOpen() {
-        const pomodoro = document.getElementById('pomodoro-modal');
-        const taskModal = document.getElementById('task-modal');
-        const open = (el) => el && el.style.display && el.style.display !== 'none';
-        return open(pomodoro) || open(taskModal);
+        return [...document.querySelectorAll('.modal-overlay')].some(
+            (el) => el && el.style.display && el.style.display !== 'none'
+        );
     },
 
     shouldHandle(e) {
